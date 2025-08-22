@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiyat Listesi Eşleştirme Programı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .upload-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .upload-box {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            background: linear-gradient(145deg, #f8f9ff, #e8f0ff);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-box:hover {
+            border-color: #764ba2;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .upload-box input[type="file"] {
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+        }
+        
+        .upload-icon {
+            font-size: 3em;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .upload-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .upload-desc {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .file-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #333;
+        }
+        
+        .process-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px 0;
+        }
+        
+        .process-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .process-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .status.success {
+            background: rgba(76, 175, 80, 0.1);
+            color: #2e7d32;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.1);
+            color: #c62828;
+            border: 1px solid rgba(244, 67, 54, 0.3);
+        }
+        
+        .status.info {
+            background: rgba(33, 150, 243, 0.1);
+            color: #1565c0;
+            border: 1px solid rgba(33, 150, 243, 0.3);
+        }
+        
+        .progress {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .download-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        .download-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .instructions {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .instructions h3 {
+            color: #f57f17;
+            margin-bottom: 15px;
+        }
+        
+        .instructions ul {
+            color: #333;
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Fiyat Listesi Eşleştirme Programı</h1>
+        
+        
+        <div class="upload-section">
+            <div class="upload-box">
+                <input type="file" id="priceListFile" accept=".xlsx,.xls" />
+                <div class="upload-icon">📋</div>
+                <div class="upload-title">Ana Fiyat Listesi Excel</div>
+                <div class="upload-desc">6 sayfalı ana fiyat listesi dosyanızı seçin</div>
+                <div id="priceListInfo" class="file-info" style="display: none;"></div>
+            </div>
+            
+            <div class="upload-box">
+                <input type="file" id="accessoryPriceFile" accept=".xlsx,.xls" />
+                <div class="upload-icon">🔧</div>
+                <div class="upload-title">Aksesuar Fiyat Listesi</div>
+                <div class="upload-desc">A: Ürün Kodu, B: Fiyat</div>
+                <div id="accessoryPriceInfo" class="file-info" style="display: none;"></div>
+            </div>
+            
+            <div class="upload-box">
+                <input type="file" id="detailReportFile" accept=".xlsx,.xls" />
+                <div class="upload-icon">📄</div>
+                <div class="upload-title">Detay Rapor Excel</div>
+                <div class="upload-desc">Sipariş detay raporu dosyanızı seçin<br><small>C: Ürün Kodu, E: Miktar, L/Q: Malzeme</small></div>
+                <div id="detailReportInfo" class="file-info" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <button class="process-btn" id="processBtn" disabled>
+            🔄 Çalıştır
+        </button>
+        
+        <div class="progress" id="progressContainer" style="display: none;">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div id="status"></div>
+        
+        <div class="download-section" id="downloadSection" style="display: none;">
+            <a href="#" id="downloadBtn" class="download-btn">
+                ⬇️ Güncellenmiş Dosyayı İndir
+            </a>
+        </div>
+    </div>
+
+    <script>
+        let priceListData = null;
+        let accessoryPriceData = null;
+        let detailReportData = null;
+        let processedData = null;
+
+        // File upload handlers
+        document.getElementById('priceListFile').addEventListener('change', handlePriceListUpload);
+        document.getElementById('accessoryPriceFile').addEventListener('change', handleAccessoryPriceUpload);
+        document.getElementById('detailReportFile').addEventListener('change', handleDetailReportUpload);
+        document.getElementById('processBtn').addEventListener('click', processFiles);
+
+        function handlePriceListUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            document.getElementById('priceListInfo').innerHTML = `📁 ${file.name} (${formatFileSize(file.size)})`;
+            document.getElementById('priceListInfo').style.display = 'block';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const workbook = XLSX.read(e.target.result, {type: 'binary'});
+                    priceListData = workbook;
+                    showStatus(`Ana fiyat listesi yüklendi: ${workbook.SheetNames.length} sayfa`, 'success');
+                    checkReadyToProcess();
+                } catch (error) {
+                    showStatus('Ana fiyat listesi okunurken hata oluştu: ' + error.message, 'error');
+                }
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function handleAccessoryPriceUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            document.getElementById('accessoryPriceInfo').innerHTML = `📁 ${file.name} (${formatFileSize(file.size)})`;
+            document.getElementById('accessoryPriceInfo').style.display = 'block';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const workbook = XLSX.read(e.target.result, {type: 'binary'});
+                    accessoryPriceData = workbook;
+                    showStatus('Aksesuar fiyat listesi yüklendi', 'success');
+                    checkReadyToProcess();
+                } catch (error) {
+                    showStatus('Aksesuar fiyat listesi okunurken hata oluştu: ' + error.message, 'error');
+                }
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function handleDetailReportUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            document.getElementById('detailReportInfo').innerHTML = `📁 ${file.name} (${formatFileSize(file.size)})`;
+            document.getElementById('detailReportInfo').style.display = 'block';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const workbook = XLSX.read(e.target.result, {type: 'binary'});
+                    detailReportData = workbook;
+                    showStatus('Detay rapor yüklendi', 'success');
+                    checkReadyToProcess();
+                } catch (error) {
+                    showStatus('Detay rapor okunurken hata oluştu: ' + error.message, 'error');
+                }
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function checkReadyToProcess() {
+            const processBtn = document.getElementById('processBtn');
+            if (priceListData && accessoryPriceData && detailReportData) {
+                processBtn.disabled = false;
+                showStatus('✅ Tüm dosyalar yüklendi. İşleme başlayabilirsiniz.', 'info');
+            }
+        }
+
+        function processFiles() {
+            if (!priceListData || !accessoryPriceData || !detailReportData) {
+                showStatus('Lütfen önce tüm dosyaları yükleyin', 'error');
+                return;
+            }
+
+            showProgress(0);
+            showStatus('İşlem başlatılıyor...', 'info');
+
+            try {
+                // Ana fiyat listesinden fiyat haritası oluştur
+                const mainPriceMap = buildMainPriceMap(priceListData);
+                showProgress(20);
+                
+                // Aksesuar fiyat listesinden fiyat haritası oluştur
+                const accessoryPriceMap = buildAccessoryPriceMap(accessoryPriceData);
+                showProgress(40);
+                
+                // Detay raporu işle
+                const updatedReport = processDetailReport(detailReportData, mainPriceMap, accessoryPriceMap);
+                showProgress(80);
+                
+                // Sonucu hazırla
+                processedData = updatedReport;
+                showProgress(100);
+                
+                showStatus('✅ İşlem başarıyla tamamlandı!', 'success');
+                document.getElementById('downloadSection').style.display = 'block';
+                
+                // Download link'i hazırla
+                prepareDownload();
+                
+            } catch (error) {
+                showStatus('İşlem sırasında hata oluştu: ' + error.message, 'error');
+                console.error(error);
+            }
+        }
+
+        function buildMainPriceMap(workbook) {
+            const priceMap = new Map();
+            
+            // Her sayfa için fiyat bilgilerini topla
+            workbook.SheetNames.forEach(sheetName => {
+                const sheet = workbook.Sheets[sheetName];
+                const range = XLSX.utils.decode_range(sheet['!ref']);
+                
+                // 2. satırdaki malzeme kodlarını al
+                const materialCodes = [];
+                for (let col = range.s.c; col <= range.e.c; col++) {
+                    const cellAddress = XLSX.utils.encode_cell({r: 1, c: col}); // 2. satır (0-indexed)
+                    const cell = sheet[cellAddress];
+                    if (cell && cell.v) {
+                        materialCodes[col] = cell.v.toString();
+                    }
+                }
+                
+                // B kolonundaki ürün kodları ve fiyatları
+                for (let row = 2; row <= range.e.r; row++) { // 3. satırdan başla (0-indexed)
+                    const productCodeCell = sheet[XLSX.utils.encode_cell({r: row, c: 1})]; // B kolonu
+                    
+                    if (productCodeCell && productCodeCell.v) {
+                        const productCode = productCodeCell.v.toString();
+                        
+                        // Bu satırdaki tüm fiyatları al
+                        for (let col = 2; col <= range.e.c; col++) { // C kolonundan başla
+                            const priceCell = sheet[XLSX.utils.encode_cell({r: row, c: col})];
+                            const materialCode = materialCodes[col];
+                            
+                            if (priceCell && priceCell.v && materialCode) {
+                                const key = `${productCode}-${materialCode}`;
+                                priceMap.set(key, priceCell.v);
+                            }
+                        }
+                    }
+                }
+            });
+            
+            return priceMap;
+        }
+
+        function buildAccessoryPriceMap(workbook) {
+            const priceMap = new Map();
+            
+            // İlk sayfayı al
+            const sheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[sheetName];
+            const range = XLSX.utils.decode_range(sheet['!ref']);
+            
+            // A kolonundaki ürün kodları ve B kolonundaki fiyatları al
+            for (let row = 1; row <= range.e.r; row++) { // 2. satırdan başla (başlık varsa)
+                const productCodeCell = sheet[XLSX.utils.encode_cell({r: row, c: 0})]; // A kolonu
+                const priceCell = sheet[XLSX.utils.encode_cell({r: row, c: 1})]; // B kolonu
+                
+                if (productCodeCell && productCodeCell.v && priceCell && priceCell.v) {
+                    const productCode = productCodeCell.v.toString();
+                    const price = priceCell.v;
+                    priceMap.set(productCode, price);
+                }
+            }
+            
+            return priceMap;
+        }
+
+        function processDetailReport(workbook, mainPriceMap, accessoryPriceMap) {
+            const sheetName = workbook.SheetNames[0];
+            const sheet = workbook.Sheets[sheetName];
+            const data = XLSX.utils.sheet_to_json(sheet, {header: 1, defval: ''});
+            
+            if (data.length === 0) {
+                throw new Error('Detay rapor boş görünüyor');
+            }
+            
+            // Başlık satırına "Toplam Tutar" kolonunu ekle
+            const headerRow = data[1];
+            headerRow.push('Toplam Tutar');
+            
+            // Her satır için fiyat × miktar hesaplaması yap
+            for (let i = 1; i < data.length; i++) {
+                const row = data[i];
+                
+                // C kolonundaki ürün kodu (index 2)
+                const productCode = row[2] ? row[2].toString() : '';
+                
+                // E kolonundaki miktar (index 4)
+                const quantity = row[4] ? parseFloat(row[4]) : 0;
+                
+                // L ve Q kolonlarındaki malzeme kodları (index 11 ve 16)
+                const materialCodeL = row[11] ? row[11].toString() : '';
+                const materialCodeQ = row[16] ? row[16].toString() : '';
+                
+                let price = 0;
+                let foundInMain = false;
+                
+                // Önce ana fiyat listesinde L kolonu ile eşleştirmeyi dene
+                if (productCode && materialCodeL) {
+                    const keyL = `${productCode}-${materialCodeL}`;
+                    if (mainPriceMap.has(keyL)) {
+                        price = parseFloat(mainPriceMap.get(keyL)) || 0;
+                        foundInMain = true;
+                    }
+                }
+                
+                // Ana listede L kolonu ile eşleşme bulunamazsa Q kolonu ile dene
+                if (!foundInMain && productCode && materialCodeQ) {
+                    const keyQ = `${productCode}-${materialCodeQ}`;
+                    if (mainPriceMap.has(keyQ)) {
+                        price = parseFloat(mainPriceMap.get(keyQ)) || 0;
+                        foundInMain = true;
+                    }
+                }
+                
+                // Ana listede bulunamazsa aksesuar listesinde ara
+                if (!foundInMain && productCode) {
+                    if (accessoryPriceMap.has(productCode)) {
+                        price = parseFloat(accessoryPriceMap.get(productCode)) || 0;
+                    }
+                }
+                
+                // Fiyat × Miktar hesapla
+                const totalAmount = price * quantity;
+                
+                // Toplam tutarı satırın sonuna ekle (2 ondalık basamak ile)
+                row.push(totalAmount.toFixed(2));
+            }
+            
+            // Yeni workbook oluştur
+            const newWorkbook = XLSX.utils.book_new();
+            const newSheet = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(newWorkbook, newSheet, sheetName);
+            
+            return newWorkbook;
+        }
+
+        function prepareDownload() {
+            const wbout = XLSX.write(processedData, {bookType: 'xlsx', type: 'array'});
+            const blob = new Blob([wbout], {type: 'application/octet-stream'});
+            const url = URL.createObjectURL(blob);
+            
+            const downloadBtn = document.getElementById('downloadBtn');
+            downloadBtn.href = url;
+            downloadBtn.download = 'toplam_tutar_hesaplanmiş_detay_rapor.xlsx';
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = message;
+            statusDiv.className = `status ${type}`;
+        }
+
+        function showProgress(percent) {
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            
+            progressContainer.style.display = 'block';
+            progressBar.style.width = percent + '%';
+            
+            if (percent >= 100) {
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
